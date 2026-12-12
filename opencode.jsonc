@@ -1,0 +1,7 @@
+{
+  "skills": [".cursor/skills"],
+  "permissions": [
+    { "action": "shell", "resource": "*", "effect": "ask" },
+    { "action": "edit", "resource": "*", "effect": "ask" }
+  ]
+}
