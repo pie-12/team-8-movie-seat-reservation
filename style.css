@@ -80,6 +80,25 @@ h1 {
   font-weight: bold;
 }
 
+.seat.available,
+.seat.selected {
+  cursor: pointer;
+}
+
+.selection {
+  margin-top: 24px;
+}
+
+.selection p {
+  margin: 4px 0;
+}
+
+.message {
+  min-height: 1.5em;
+  color: #c62828;
+  font-weight: bold;
+}
+
 .legend {
   display: flex;
   justify-content: center;
