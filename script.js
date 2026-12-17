@@ -1,5 +1,6 @@
 const ROWS = ["A", "B", "C", "D", "E", "F"];
 const COLS = 8;
+const MAX_SELECT = 4;
 const STORAGE_KEY = "reservedSeats";
 const INITIAL_RESERVED = ["B3", "B4", "D2", "D3", "E1", "E4", "F5", "F6"];
 
@@ -40,4 +41,36 @@ function renderSeatMap(reserved) {
   });
 }
 
+const selected = [];
+
+function renderSelection() {
+  document.getElementById("selected-list").textContent =
+    selected.length > 0 ? selected.join(", ") : "なし";
+  document.getElementById("selected-count").textContent =
+    selected.length + " / " + MAX_SELECT;
+}
+
+function onSeatClick(event) {
+  const seat = event.target.closest(".seat");
+  if (!seat || seat.classList.contains("reserved")) return;
+
+  const id = seat.dataset.seat;
+  const message = document.getElementById("message");
+  message.textContent = "";
+
+  const index = selected.indexOf(id);
+  if (index >= 0) {
+    selected.splice(index, 1);
+    seat.classList.replace("selected", "available");
+  } else if (selected.length >= MAX_SELECT) {
+    message.textContent = "1回で選べるのは4席までです";
+    return;
+  } else {
+    selected.push(id);
+    seat.classList.replace("available", "selected");
+  }
+  renderSelection();
+}
+
 renderSeatMap(loadReserved());
+document.getElementById("seat-map").addEventListener("click", onSeatClick);
