@@ -93,6 +93,35 @@ h1 {
   margin: 4px 0;
 }
 
+.selected-list {
+  list-style: none;
+  margin: 4px 0;
+  padding: 0;
+}
+
+.selected-list li {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0;
+}
+
+.selected-list .seat-id {
+  font-weight: bold;
+  min-width: 2em;
+}
+
+.selected-list .seat-price {
+  min-width: 5em;
+  text-align: right;
+}
+
+.total {
+  font-weight: bold;
+  font-size: 1.1rem;
+}
+
 .message {
   min-height: 1.5em;
   color: #c62828;
