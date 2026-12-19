@@ -84,6 +84,29 @@ function renderSelection() {
   document.getElementById("total-price").textContent = formatYen(
     selected.reduce((sum, item) => sum + PRICES[item.category], 0)
   );
+  document.getElementById("reserve-button").disabled = selected.length === 0;
+}
+
+function onReserve() {
+  if (selected.length === 0) return;
+
+  const items = selected.map((s) => s.id + "（" + s.category + "）").join(", ");
+  const total = selected.reduce((sum, s) => sum + PRICES[s.category], 0);
+
+  const reserved = loadReserved();
+  selected.forEach((s) => {
+    reserved.push(s.id);
+    const seat = document.querySelector('.seat[data-seat="' + s.id + '"]');
+    seat.className = "seat reserved";
+  });
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(reserved));
+
+  selected.length = 0;
+  renderSelection();
+  document.getElementById("selection-details").hidden = true;
+  document.getElementById("message").textContent = "";
+  document.getElementById("result").textContent =
+    "予約しました：" + items + "　合計 " + formatYen(total);
 }
 
 function onCategoryChange(event) {
@@ -101,6 +124,8 @@ function onSeatClick(event) {
   const id = seat.dataset.seat;
   const message = document.getElementById("message");
   message.textContent = "";
+  document.getElementById("result").textContent = "";
+  document.getElementById("selection-details").hidden = false;
 
   const index = selected.findIndex((s) => s.id === id);
   if (index >= 0) {
@@ -119,3 +144,4 @@ function onSeatClick(event) {
 renderSeatMap(loadReserved());
 document.getElementById("seat-map").addEventListener("click", onSeatClick);
 document.getElementById("selected-list").addEventListener("change", onCategoryChange);
+document.getElementById("reserve-button").addEventListener("click", onReserve);
