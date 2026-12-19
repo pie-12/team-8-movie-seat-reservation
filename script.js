@@ -1,6 +1,8 @@
 const ROWS = ["A", "B", "C", "D", "E", "F"];
 const COLS = 8;
 const MAX_SELECT = 4;
+const PRICES = { 一般: 1800, 学生: 1300, シニア: 1200 };
+const DEFAULT_CATEGORY = "一般";
 const STORAGE_KEY = "reservedSeats";
 const INITIAL_RESERVED = ["B3", "B4", "D2", "D3", "E1", "E4", "F5", "F6"];
 
@@ -43,11 +45,53 @@ function renderSeatMap(reserved) {
 
 const selected = [];
 
+function formatYen(amount) {
+  return amount.toLocaleString("ja-JP") + "円";
+}
+
 function renderSelection() {
-  document.getElementById("selected-list").textContent =
-    selected.length > 0 ? selected.join(", ") : "なし";
+  const list = document.getElementById("selected-list");
+  list.replaceChildren();
+  selected.forEach((item) => {
+    const li = document.createElement("li");
+
+    const id = document.createElement("span");
+    id.className = "seat-id";
+    id.textContent = item.id;
+
+    const select = document.createElement("select");
+    select.dataset.seat = item.id;
+    select.setAttribute("aria-label", item.id + "の料金区分");
+    Object.keys(PRICES).forEach((name) => {
+      const option = document.createElement("option");
+      option.value = name;
+      option.textContent = name;
+      option.selected = name === item.category;
+      select.appendChild(option);
+    });
+
+    const price = document.createElement("span");
+    price.className = "seat-price";
+    price.textContent = formatYen(PRICES[item.category]);
+
+    li.append(id, select, price);
+    list.appendChild(li);
+  });
+
+  document.getElementById("selected-empty").textContent = selected.length > 0 ? "" : "なし";
   document.getElementById("selected-count").textContent =
     selected.length + " / " + MAX_SELECT;
+  document.getElementById("total-price").textContent = formatYen(
+    selected.reduce((sum, item) => sum + PRICES[item.category], 0)
+  );
+}
+
+function onCategoryChange(event) {
+  const select = event.target.closest("select[data-seat]");
+  if (!select) return;
+  const item = selected.find((s) => s.id === select.dataset.seat);
+  item.category = select.value;
+  renderSelection();
 }
 
 function onSeatClick(event) {
@@ -58,7 +102,7 @@ function onSeatClick(event) {
   const message = document.getElementById("message");
   message.textContent = "";
 
-  const index = selected.indexOf(id);
+  const index = selected.findIndex((s) => s.id === id);
   if (index >= 0) {
     selected.splice(index, 1);
     seat.classList.replace("selected", "available");
@@ -66,7 +110,7 @@ function onSeatClick(event) {
     message.textContent = "1回で選べるのは4席までです";
     return;
   } else {
-    selected.push(id);
+    selected.push({ id, category: DEFAULT_CATEGORY });
     seat.classList.replace("available", "selected");
   }
   renderSelection();
@@ -74,3 +118,4 @@ function onSeatClick(event) {
 
 renderSeatMap(loadReserved());
 document.getElementById("seat-map").addEventListener("click", onSeatClick);
+document.getElementById("selected-list").addEventListener("change", onCategoryChange);
