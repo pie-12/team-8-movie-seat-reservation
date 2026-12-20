@@ -128,6 +128,30 @@ h1 {
   font-weight: bold;
 }
 
+.result {
+  min-height: 1.5em;
+  color: #2e7d32;
+  font-weight: bold;
+}
+
+.reserve-button {
+  margin-top: 8px;
+  padding: 10px 32px;
+  font-size: 1rem;
+  font-weight: bold;
+  color: #fff;
+  background: #1976d2;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.reserve-button:disabled {
+  background: #bdbdbd;
+  color: #757575;
+  cursor: not-allowed;
+}
+
 .legend {
   display: flex;
   justify-content: center;
