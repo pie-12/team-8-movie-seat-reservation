@@ -106,6 +106,59 @@ function startTimer() {
   timerId = setInterval(updateTimer, 1000);
 }
 
+function isBlocked(row, col, includeSelected) {
+  if (col < 1 || col > COLS) return true;
+  const id = row + col;
+  const seat = document.querySelector('.seat[data-seat="' + id + '"]');
+  if (seat.classList.contains("reserved")) return true;
+  return includeSelected && selected.some((s) => s.id === id);
+}
+
+function findIsolatedSeats() {
+  const isolated = [];
+  ROWS.forEach((row) => {
+    for (let c = 1; c <= COLS; c++) {
+      const id = row + c;
+      const seat = document.querySelector('.seat[data-seat="' + id + '"]');
+      if (seat.classList.contains("reserved") || selected.some((s) => s.id === id)) continue;
+
+      const isolatedNow = isBlocked(row, c - 1, true) && isBlocked(row, c + 1, true);
+      const isolatedBefore = isBlocked(row, c - 1, false) && isBlocked(row, c + 1, false);
+      if (isolatedNow && !isolatedBefore) isolated.push(id);
+    }
+  });
+  return isolated;
+}
+
+function getWarningElement() {
+  let warning = document.getElementById("isolation-warning");
+  if (!warning) {
+    warning = document.createElement("p");
+    warning.id = "isolation-warning";
+    warning.className = "isolation-warning";
+    warning.setAttribute("role", "alert");
+    document.getElementById("message").before(warning);
+  }
+  return warning;
+}
+
+function renderIsolation() {
+  document.querySelectorAll(".seat.isolated").forEach((seat) => seat.classList.remove("isolated"));
+  const isolated = findIsolatedSeats();
+  isolated.forEach((id) => {
+    document.querySelector('.seat[data-seat="' + id + '"]').classList.add("isolated");
+  });
+
+  const warning = document.getElementById("isolation-warning");
+  if (isolated.length === 0) {
+    if (warning) warning.remove();
+    return false;
+  }
+  getWarningElement().textContent =
+    "孤立席ができるため予約できません：" + isolated.join(", ") + "（席を足すか、選び直してください）";
+  return true;
+}
+
 function renderSelection() {
   const list = document.getElementById("selected-list");
   list.replaceChildren();
@@ -141,11 +194,12 @@ function renderSelection() {
   document.getElementById("total-price").textContent = formatYen(
     selected.reduce((sum, item) => sum + PRICES[item.category], 0)
   );
-  document.getElementById("reserve-button").disabled = selected.length === 0;
+  const hasIsolated = renderIsolation();
+  document.getElementById("reserve-button").disabled = selected.length === 0 || hasIsolated;
 }
 
 function onReserve() {
-  if (selected.length === 0) return;
+  if (selected.length === 0 || findIsolatedSeats().length > 0) return;
 
   const items = selected.map((s) => s.id + "（" + s.category + "）").join(", ");
   const total = selected.reduce((sum, s) => sum + PRICES[s.category], 0);
