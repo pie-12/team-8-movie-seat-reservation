@@ -5,6 +5,7 @@ const PRICES = { 一般: 1800, 学生: 1300, シニア: 1200 };
 const DEFAULT_CATEGORY = "一般";
 const STORAGE_KEY = "reservedSeats";
 const INITIAL_RESERVED = ["B3", "B4", "D2", "D3", "E1", "E4", "F5", "F6"];
+const HOLD_SECONDS = 120;
 
 function loadReserved() {
   const saved = localStorage.getItem(STORAGE_KEY);
@@ -44,9 +45,65 @@ function renderSeatMap(reserved) {
 }
 
 const selected = [];
+let timerId = null;
+let deadline = 0;
 
 function formatYen(amount) {
   return amount.toLocaleString("ja-JP") + "円";
+}
+
+function formatTime(seconds) {
+  const mm = String(Math.floor(seconds / 60)).padStart(2, "0");
+  const ss = String(seconds % 60).padStart(2, "0");
+  return mm + ":" + ss;
+}
+
+function getTimerElement() {
+  let timer = document.getElementById("timer");
+  if (!timer) {
+    timer = document.createElement("p");
+    timer.id = "timer";
+    timer.className = "timer";
+    timer.setAttribute("role", "timer");
+    document.getElementById("message").before(timer);
+  }
+  return timer;
+}
+
+function stopTimer() {
+  if (timerId !== null) {
+    clearInterval(timerId);
+    timerId = null;
+  }
+  const timer = document.getElementById("timer");
+  if (timer) timer.remove();
+}
+
+function onTimeUp() {
+  stopTimer();
+  selected.forEach((s) => {
+    document
+      .querySelector('.seat[data-seat="' + s.id + '"]')
+      .classList.replace("selected", "available");
+  });
+  selected.length = 0;
+  renderSelection();
+  document.getElementById("message").textContent = "時間切れです。選び直してください";
+}
+
+function updateTimer() {
+  const remaining = Math.ceil((deadline - Date.now()) / 1000);
+  if (remaining <= 0) {
+    onTimeUp();
+    return;
+  }
+  getTimerElement().textContent = "残り " + formatTime(remaining);
+}
+
+function startTimer() {
+  deadline = Date.now() + HOLD_SECONDS * 1000;
+  updateTimer();
+  timerId = setInterval(updateTimer, 1000);
 }
 
 function renderSelection() {
@@ -102,6 +159,7 @@ function onReserve() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(reserved));
 
   selected.length = 0;
+  stopTimer();
   renderSelection();
   document.getElementById("selection-details").hidden = true;
   document.getElementById("message").textContent = "";
@@ -137,6 +195,11 @@ function onSeatClick(event) {
   } else {
     selected.push({ id, category: DEFAULT_CATEGORY });
     seat.classList.replace("available", "selected");
+  }
+  if (selected.length === 0) {
+    stopTimer();
+  } else if (timerId === null) {
+    startTimer();
   }
   renderSelection();
 }

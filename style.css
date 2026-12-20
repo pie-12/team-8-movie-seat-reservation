@@ -122,6 +122,14 @@ h1 {
   font-size: 1.1rem;
 }
 
+.timer {
+  margin: 8px 0;
+  color: #e65100;
+  font-weight: bold;
+  font-size: 1.1rem;
+  font-variant-numeric: tabular-nums;
+}
+
 .message {
   min-height: 1.5em;
   color: #c62828;
