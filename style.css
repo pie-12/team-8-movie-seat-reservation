@@ -68,6 +68,14 @@ h1 {
   color: #fff;
 }
 
+.seat.available.isolated {
+  background: #fff3e0;
+  border-color: #e65100;
+  border-style: dashed;
+  color: #e65100;
+  font-weight: bold;
+}
+
 .seat.reserved {
   background: #bdbdbd;
   border: 2px dashed #757575;
@@ -128,6 +136,12 @@ h1 {
   font-weight: bold;
   font-size: 1.1rem;
   font-variant-numeric: tabular-nums;
+}
+
+.isolation-warning {
+  margin: 8px 0;
+  color: #e65100;
+  font-weight: bold;
 }
 
 .message {
